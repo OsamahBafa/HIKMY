@@ -1,0 +1,175 @@
+import React, { useState, useEffect } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import { 
+  Home, Heart, Search, MessageSquare, User, 
+  ShieldCheck, Gift, Star, Bell, Menu, Plus,
+  Scale, Apple, BookOpen, Briefcase
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+// --- SUPABASE SETUP ---
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// --- TRANSLATIONS ---
+const content = {
+  en: {
+    brand: "HIKMY",
+    tagline: "Wisdom. Health. Connection.",
+    marriage: "Marriage",
+    wellness: "Wellness",
+    search: "Find Guidance",
+    gift: "Gifting",
+    proTitle: "Your Professionals",
+    book: "Book Session",
+    home: "Home",
+    chat: "Messages"
+  },
+  ar: {
+    brand: "حِكمي",
+    tagline: "الحكمة • الصحة • التواصل",
+    marriage: "الزواج",
+    wellness: "الصحة",
+    search: "اطلب الإرشاد",
+    gift: "الهدايا",
+    proTitle: "المستشارون",
+    book: "احجز موعداً",
+    home: "الرئيسية",
+    chat: "الرسائل"
+  }
+};
+
+export default function App() {
+  const [lang, setLang] = useState<'en' | 'ar'>('ar');
+  const [tab, setTab] = useState('home');
+  const t = content[lang];
+
+  useEffect(() => {
+    document.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  }, [lang]);
+
+  return (
+    <div className="min-h-screen bg-hikmy-ivory text-hikmy-midnight font-sans pb-24 selection:bg-hikmy-gold/30">
+      {/* TOP NAVIGATION */}
+      <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-hikmy-gold/10 px-5 py-4 flex justify-between items-center">
+        <h1 className="text-2xl font-black tracking-tighter text-hikmy-midnight">
+          {t.brand} <span className="text-hikmy-gold ml-1">|</span>
+        </h1>
+        <div className="flex items-center gap-4">
+          <button onClick={() => setLang(lang === 'en' ? 'ar' : 'en')} className="bg-hikmy-midnight text-hikmy-gold px-4 py-1.5 rounded-full text-xs font-bold transition-transform active:scale-90">
+            {lang === 'en' ? 'العربية' : 'English'}
+          </button>
+          <Bell className="w-5 h-5 text-hikmy-emerald" />
+        </div>
+      </nav>
+
+      <main className="max-w-md mx-auto p-5 space-y-8">
+        {/* HERO SECTION */}
+        <motion.section 
+          initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+          className="bg-hikmy-midnight p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden group"
+        >
+          <div className="relative z-10">
+            <h2 className="text-3xl font-serif mb-2">{t.tagline}</h2>
+            <p className="text-hikmy-gold/80 text-sm">{lang === 'ar' ? 'مساحتك الخاصة للنمو والتواصل' : 'Your private space for growth and connection'}</p>
+          </div>
+          <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-hikmy-emerald rounded-full blur-3xl opacity-20 group-hover:opacity-40 transition-opacity"></div>
+        </motion.section>
+
+        {/* QUICK ACTION GRID */}
+        <div className="grid grid-cols-2 gap-4">
+          <QuickAction icon={<Heart className="text-hikmy-rose" />} label={t.marriage} delay={0.1} />
+          <QuickAction icon={<ShieldCheck className="text-hikmy-emerald" />} label={lang === 'ar' ? 'التوثيق' : 'Identity'} delay={0.2} />
+          <QuickAction icon={<Scale className="text-hikmy-gold" />} label={t.wellness} delay={0.3} />
+          <QuickAction icon={<Gift className="text-hikmy-rose" />} label={t.gift} delay={0.4} />
+        </div>
+
+        {/* PROFESSIONAL SHOWCASE */}
+        <section className="space-y-4">
+          <h3 className="text-xl font-bold px-2">{t.proTitle}</h3>
+          <ProfessionalCard 
+            name="Dr. Osamah Bafa" 
+            role="Occupational Health & Sociology" 
+            bio="Guidance on workplace wellness, ergonomics, and social wisdom."
+            color="bg-hikmy-emerald"
+          />
+          <ProfessionalCard 
+            name="Lina Levanti" 
+            role="Nutrition & Science Education" 
+            bio="Personalized nutrition and science support for children & females."
+            color="bg-hikmy-rose"
+          />
+        </section>
+
+        {/* WISDOM FEED PREVIEW */}
+        <div className="bg-hikmy-emerald/5 border border-hikmy-emerald/10 p-6 rounded-[2rem] space-y-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-hikmy-emerald" />
+            <span className="text-[10px] font-bold uppercase tracking-widest text-hikmy-emerald">Daily Wisdom</span>
+          </div>
+          <p className="text-lg font-serif italic text-hikmy-midnight/80 leading-relaxed">
+            "{lang === 'ar' ? 'الحكمة هي أن تعرف متى تتكلم، والذكاء هو أن تعرف متى تصمت.' : 'Wisdom is knowing when to speak, and intelligence is knowing when to stay silent.'}"
+          </p>
+        </div>
+      </main>
+
+      {/* MOBILE BOTTOM NAVIGATION */}
+      <nav className="fixed bottom-0 inset-x-0 bg-hikmy-midnight/95 backdrop-blur-lg h-24 border-t border-hikmy-gold/20 flex justify-around items-center px-6 pb-4 z-50">
+        <NavBtn icon={<Home />} label={t.home} active={tab === 'home'} onClick={() => setTab('home')} />
+        <NavBtn icon={<Search />} label="Services" active={tab === 'services'} onClick={() => setTab('services')} />
+        <NavIconMain icon={<Plus />} />
+        <NavBtn icon={<MessageSquare />} label={t.chat} active={tab === 'chat'} onClick={() => setTab('chat')} />
+        <NavBtn icon={<User />} label="Profile" active={tab === 'profile'} onClick={() => setTab('profile')} />
+      </nav>
+    </div>
+  );
+}
+
+// --- SUB-COMPONENTS ---
+
+function QuickAction({ icon, label, delay }: any) {
+  return (
+    <motion.button 
+      initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }}
+      className="bg-white p-5 rounded-[2rem] shadow-sm border border-hikmy-gold/10 flex flex-col items-center gap-3 active:scale-95 transition-all"
+    >
+      <div className="p-3 bg-hikmy-ivory rounded-2xl">{icon}</div>
+      <span className="text-xs font-bold tracking-tight">{label}</span>
+    </motion.button>
+  );
+}
+
+function ProfessionalCard({ name, role, bio, color }: any) {
+  return (
+    <div className="bg-white p-6 rounded-[2.5rem] border border-hikmy-gold/10 shadow-sm space-y-4">
+      <div className="flex items-center gap-4">
+        <div className={`w-14 h-14 ${color} rounded-2xl flex items-center justify-center text-white font-bold text-xl`}>{name[0]}</div>
+        <div>
+          <h4 className="font-bold text-hikmy-midnight">{name}</h4>
+          <p className="text-[10px] font-black uppercase text-hikmy-gold tracking-widest">{role}</p>
+        </div>
+        <div className="ml-auto bg-hikmy-ivory p-2 rounded-full"><Star className="w-4 h-4 text-hikmy-gold fill-hikmy-gold" /></div>
+      </div>
+      <p className="text-xs text-gray-500 leading-relaxed italic">"{bio}"</p>
+      <button className="w-full bg-hikmy-midnight text-hikmy-gold py-3.5 rounded-2xl text-xs font-black tracking-widest uppercase">Book Session</button>
+    </div>
+  );
+}
+
+function NavBtn({ icon, label, active, onClick }: any) {
+  return (
+    <button onClick={onClick} className={`flex flex-col items-center gap-1 transition-all ${active ? 'text-hikmy-gold scale-110' : 'text-white/40'}`}>
+      {React.cloneElement(icon, { size: 20 })}
+      <span className="text-[8px] font-bold uppercase tracking-tighter">{label}</span>
+    </button>
+  );
+}
+
+function NavIconMain({ icon }: any) {
+  return (
+    <button className="bg-hikmy-gold text-hikmy-midnight p-4 rounded-2xl -mt-12 shadow-xl shadow-hikmy-gold/20 border-4 border-hikmy-midnight active:scale-90 transition-transform">
+      {icon}
+    </button>
+  );
+}
